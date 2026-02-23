@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AIF 취향테스트</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Pretendard:wght@400;600;800&display=swap');
+        
+        body {
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+            -webkit-font-smoothing: antialiased;
+            background: linear-gradient(135deg, #fdfcfb 0%, #e2d1f9 100%);
+        }
+
+        .fade-in {
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .option-btn {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .option-btn:active {
+            transform: scale(0.98);
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+        }
+
+        .progress-bar {
+            transition: width 0.4s cubic-bezier(0.1, 0.7, 0.1, 1);
+        }
+
+        .brand-gradient {
+            background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
+        }
+
+        .brand-text-gradient {
+            background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* 스크롤바 커스텀 */
+        #result-screen::-webkit-scrollbar {
+            width: 4px;
+        }
+        #result-screen::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        #result-screen::-webkit-scrollbar-thumb {
+            background: #ddd;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-center min-h-screen p-4 overflow-x-hidden">
+
+    <div id="app" class="w-full max-w-md glass-card rounded-[2.5rem] shadow-2xl overflow-hidden h-[85vh] md:h-[780px] flex flex-col relative border border-white/50">
+        <!-- Intro Screen -->
+        <div id="intro-screen" class="flex-grow flex flex-col items-center justify-center p-10 text-center space-y-8">
+            <div class="w-20 h-20 brand-gradient text-white rounded-[1.5rem] flex items-center justify-center text-3xl font-black shadow-lg animate-pulse">AIF</div>
+            <div class="space-y-3">
+                <h1 class="text-2xl font-black text-gray-900 tracking-tight leading-tight">🎨 AIF 취향테스트 🎨</h1>
+                <p class="text-gray-500 font-semibold italic">나와 가장 잘 맞는 Adobe 툴은?</p>
+            </div>
+            <button onclick="startTest()" class="w-full py-4 brand-gradient text-white rounded-2xl font-bold text-lg shadow-lg hover:opacity-95 transition-all">
+                테스트 시작하기
+            </button>
+            <div class="flex items-center space-x-2 text-[10px] font-bold text-indigo-400 uppercase tracking-widest">
+                <span>Adobe is Free</span>
+                <span class="w-1 h-1 bg-indigo-300 rounded-full"></span>
+                <span>Join AIF</span>
+            </div>
+        </div>
+
+        <!-- Question Screen -->
+        <div id="question-screen" class="hidden flex-grow flex flex-col p-8 space-y-6">
+            <div class="space-y-3">
+                <div class="flex justify-between items-center px-1">
+                    <span class="text-[10px] font-black text-indigo-500 bg-indigo-50 px-3 py-1 rounded-full uppercase tracking-tighter">Question</span>
+                    <span id="step-counter" class="text-sm font-black text-gray-900">01 / 08</span>
+                </div>
+                <div class="h-1.5 w-full bg-gray-100 rounded-full overflow-hidden">
+                    <div id="progress" class="progress-bar h-full brand-gradient w-0"></div>
+                </div>
+            </div>
+
+            <h2 id="question-text" class="text-xl font-extrabold text-gray-900 leading-tight py-4 h-32 flex items-center">
+                질문 텍스트
+            </h2>
+
+            <div class="flex flex-col space-y-3">
+                <button onclick="handleSelect('a')" class="option-btn text-left p-4 rounded-xl border border-gray-100 bg-gray-50/50 hover:border-indigo-400 hover:bg-white font-semibold text-gray-700 text-sm transition-all flex items-start">
+                    <span class="mr-2 text-indigo-500 font-black shrink-0">A.</span>
+                    <span id="opt-a">옵션 A</span>
+                </button>
+                <button onclick="handleSelect('b')" class="option-btn text-left p-4 rounded-xl border border-gray-100 bg-gray-50/50 hover:border-indigo-400 hover:bg-white font-semibold text-gray-700 text-sm transition-all flex items-start">
+                    <span class="mr-2 text-indigo-500 font-black shrink-0">B.</span>
+                    <span id="opt-b">옵션 B</span>
+                </button>
+                <button onclick="handleSelect('c')" class="option-btn text-left p-4 rounded-xl border border-gray-100 bg-gray-50/50 hover:border-indigo-400 hover:bg-white font-semibold text-gray-700 text-sm transition-all flex items-start">
+                    <span class="mr-2 text-indigo-500 font-black shrink-0">C.</span>
+                    <span id="opt-c">옵션 C</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Result Screen -->
+        <div id="result-screen" class="hidden flex-grow flex flex-col p-8 space-y-6 fade-in overflow-y-auto overflow-x-hidden">
+            <div class="text-center space-y-3 pt-4">
+                <div class="inline-block px-4 py-1 rounded-full bg-indigo-50 text-indigo-600 text-[10px] font-black uppercase tracking-[0.2em] mb-1">Soul Tool Analysis</div>
+                <h2 id="result-tool" class="text-2xl font-black text-gray-900">Adobe Tool</h2>
+                <div id="result-tags" class="flex flex-wrap justify-center gap-2 mt-2"></div>
+            </div>
+
+            <div class="p-6 md:p-8 bg-white/70 border border-indigo-50 rounded-[2rem] shadow-inner space-y-8">
+                <!-- Deep Analysis Section -->
+                <div class="space-y-4">
+                    <div class="flex items-center space-x-2 text-indigo-500 font-black text-[10px] uppercase tracking-wider">
+                        <i class="fas fa-search"></i>
+                        <span>Deep Psychoanalysis</span>
+                    </div>
+                    <p id="result-ment" class="text-gray-700 leading-relaxed font-bold whitespace-pre-wrap text-sm text-justify"></p>
+                </div>
+                
+                <!-- Expanded Fortune Section -->
+                <div class="pt-6 border-t border-dashed border-indigo-100 space-y-4">
+                    <div class="flex items-center space-x-2 text-purple-600 font-black text-[10px] uppercase tracking-wider">
+                        <i class="fas fa-crystal-ball"></i>
+                        <span>Today's Detailed Fortune</span>
+                    </div>
+                    <div class="p-5 bg-gradient-to-br from-indigo-50 to-purple-50 rounded-2xl border border-indigo-100 space-y-2 text-center text-indigo-900">
+                        <p id="result-fortune" class="text-xs leading-relaxed font-bold italic"></p>
+                        <p class="text-[10px] text-indigo-400 font-medium pt-1">
+                            *특히 목요일 18-20시 AIF 활동이 최고의 개운법!
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Simplified Brand Message with Gradient Emphasis -->
+            <div class="text-center py-6 px-4">
+                <p class="text-[18px] font-black brand-text-gradient leading-tight">
+                    Adobe is Free!<br>
+                    당신은 이미 우리 AIF랑<br>
+                    운명적으로 엮여있네요.
+                </p>
+            </div>
+
+            <div class="flex flex-col space-y-2 pb-16">
+                <button onclick="location.reload()" class="w-full py-4 bg-gray-100/50 text-gray-400 font-bold rounded-2xl hover:text-indigo-600 transition-colors text-[10px] uppercase tracking-[0.2em]">
+                    <i class="fas fa-redo-alt mr-2"></i>Restart Test
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            { q: "1. 친구들과 여행 가면 나는 어떤 타입?", a: "풍경보다는 인물 위주! 친구들이 찍어달라고 부탁하는 편.", b: "그날 저녁, 숙소에서 인스타에 올릴 사진을 보정하는 데에 많은 공을 들인다.", c: "사진보다는 그날의 분위기를 담은 짧은 영상을 남긴다. (유튜버지망생)" },
+            { q: "2. 영화를 볼 때 가장 눈에 들어오는 것은?", a: "포스터의 디자인이나 독특한 타이포그래피", b: "화면 속의 색채와 몽환적인 분위기", c: "긴장감을 조절하는 편집점과 배경음악" },
+            { q: "3. 과제를 할 때의 나는 어떤 스타일?", a: "오타, 줄간격, 폰트 자간까지.. 1px의 오차도 허용 못 하는 맑눈광", b: "일단 내용을 다 채우고, 구조나 디자인으로 심폐소생술 시도", c: "전체적인 구조를 먼저 잡은 다음, 내용을 채워나간다" },
+            { q: "4. 내가 '최근 많이 듣는 곡' 하면 생각나는 것은?", a: "앨범 커버의 아트워크", b: "노래가 주는 전반적인 무드와 감성", c: "속도감 있는 비트와 곡의 기승전결" },
+            { q: "5. 만약에 내가 인플루언서가 된다면 얻고 싶은 타이틀은?", a: "주변에 느좋 피드로 소문 나기", b: "정보 달라는 디엠 하루에 100개 오기", c: "영상 하나로 유튜브 구독자 10만명 돌파" },
+            { q: "6. 유명한 맛집에서 불쇼를 해준다면 내가 취할 행동은?", a: "불이 가장 크게 나는 타이밍을 노려 사진을 찍는다", b: "일단 막 찍고 나중에 잘 나온 사진을 골라서 보정한다", c: "눈앞의 불쇼를 영상으로 담는다" },
+            { q: "7. 노트북 바탕화면을 정리하는 나만의 스타일은?", a: "폴더별로 딱딱 정리되어 있고, 알맞는 이름도 붙여준다", b: "느좋 배경화면이 제일 중요!! 정리는 모르겠고 사진을 찾는다", c: "파일이 여기저기 흩어져 있어도 내가 어디 뒀는지만 알면 된다" },
+            { q: "8. SNS에서 내가 더 오랫동안 멈춰서 보게 되는 콘텐츠는?", a: "정보가 한눈에 들어오는 깔끔한 카드뉴스", b: "좋아하는 연예인의 인스타 게시물", c: "여러분 저 했어요!했어요!!망했어요!!!" }
+        ];
+
+        const resultData = {
+            a: {
+                tool: "Illustrator (일러스트레이터)",
+                tags: ["#수학적변태", "#베지어곡선성애자", "#수평수직교수"],
+                ment: "혹시 전생에 자(Ruler)였나요? 당신의 뇌는 이미 0.001mm 단위의 그리드가 깔려있는 인간 일러스트레이터 그 자체입니다.\n\n남들이 '와 예쁘다' 할 때 당신은 '와, 저 곡선 패스(Path)를 어떻게 땄을까?'라며 앵커 포인트 개수를 세고 있지는 않나요? 수평이 1도만 틀어져도 심장이 뛰고, 폰트 자간이 벌어진 꼴을 보면 잠을 못 이루는 당신의 그 '맑눈광'적인 집착! 무(無)에서 유(유)를 창조하는 창조주의 고통을 즐기며, 아무리 확대해도 깨지지 않는 저 영롱한 벡터 파일처럼 당신의 인생도 절대 무너지지 않을 완벽한 구조를 꿈꾸고 있군요.",
+                fortune: "모든 것이 수평수직으로 딱딱 들어맞는 날! 막혔던 문제들이 벡터 아웃라인처럼 선명하게 해결될 징조입니다. \n🍀 크림 파스타 먹기"
+            },
+            b: {
+                tool: "Photoshop (포토샵)",
+                tags: ["#디지털연금술사", "#누끼장인", "#필터중독"],
+                ment: "당신에게 현실은 그저 'Raw 소스'일 뿐입니다. 존재하지 않는 무드와 빛을 창조해내어 사람들의 눈을 홀리는 디지털 세계의 마법사시군요!\n\n사진 한 장을 찍어도 '이건 보정하면 살아나'라는 확신을 가지고 셔터를 누르는 당신. 칙칙한 피부톤을 갓 태어난 아기 피부로, 흐린 날씨를 낭만적인 노을로 바꿔버리는 그 금손질에 친구들은 이미 당신을 신봉하고 있을 확률 200%. 레이어 100개쯤은 우습게 쌓아 올리며 '느좋(느낌 좋은)' 무드를 뽑아낼 때 비로소 살아있음을 느끼는 당신은, 평범한 세상을 본인만의 감각으로 덧칠해버리는 진정한 예술가입니다.",
+                fortune: "흐릿했던 앞날이 오늘 Camera RAW 필터 거친 듯 선명해질 운명! 누군가 당신의 매력을 '누끼' 따듯 완벽히 알아채게 됩니다. \n🍀 브라운 컬러로 포인트 주기"
+            },
+            c: {
+                tool: "Premiere Pro (프리미어 프로)",
+                tags: ["#시간지배자", "#비트살인마", "#기승전결집착광"],
+                ment: "인생의 모든 순간을 1/60초 프레임 단위로 쪼개서 생각하고 계시군요! 당신의 뇌세포는 이미 비트와 멜로디에 맞춰 컷편집이 진행 중입니다.\n\n노래를 들을 때 '여기서 컷 전환하면 쩔겠다'라고 상상하며 고개를 까딱거리는 당신은 뼛속까지 스토리텔러입니다. 흩어져 있는 순간들을 모아 하나의 감동적인 대서사시로 엮어낼 때 느껴지는 그 전율! 사람들이 당신의 릴스나 쇼츠를 보며 15초 동안 숨도 못 쉬고 몰입하게 만드는 그 리듬감은 천부적인 재능입니다. 세상을 있는 그대로 보는 게 아니라, 당신만의 타임라인 위에 재구성해서 보여주는 진정한 디렉터형 인재!",
+                fortune: "일상에 기가 막힌 J-컷 편집이 일어날 징조입니다. 기승전결 완벽한 하이라이트 장면을 놓치지 마세요. \n🍀 쿠폰으로 커피 마시기"
+            }
+        };
+
+        let currentIdx = 0;
+        let score = { a: 0, b: 0, c: 0 };
+
+        function startTest() {
+            document.getElementById('intro-screen').classList.add('hidden');
+            document.getElementById('question-screen').classList.remove('hidden');
+            updateQuestion();
+        }
+
+        function updateQuestion() {
+            const current = questions[currentIdx];
+            document.getElementById('question-text').innerText = current.q;
+            document.getElementById('opt-a').innerText = current.a;
+            document.getElementById('opt-b').innerText = current.b;
+            document.getElementById('opt-c').innerText = current.c;
+            document.getElementById('step-counter').innerText = `${(currentIdx + 1).toString().padStart(2, '0')} / 08`;
+            document.getElementById('progress').style.width = ((currentIdx + 1) / questions.length * 100) + '%';
+        }
+
+        function handleSelect(type) {
+            score[type]++;
+            currentIdx++;
+            if (currentIdx < questions.length) updateQuestion();
+            else showResult();
+        }
+
+        function showResult() {
+            document.getElementById('question-screen').classList.add('hidden');
+            const resultScreen = document.getElementById('result-screen');
+            resultScreen.classList.remove('hidden');
+
+            let winType = 'a';
+            if (score.b > score[winType]) winType = 'b';
+            if (score.c > score[winType]) winType = 'c';
+
+            const data = resultData[winType];
+            document.getElementById('result-tool').innerText = data.tool;
+            document.getElementById('result-ment').innerText = data.ment;
+            document.getElementById('result-fortune').innerText = `"${data.fortune}"`;
+
+            const tagsContainer = document.getElementById('result-tags');
+            tagsContainer.innerHTML = '';
+            data.tags.forEach(tag => {
+                const span = document.createElement('span');
+                span.className = "px-3 py-1 bg-indigo-50 text-indigo-500 rounded-xl text-[10px] font-black border border-indigo-100 shadow-sm";
+                span.innerText = tag;
+                tagsContainer.appendChild(span);
+            });
+            resultScreen.scrollTop = 0;
+        }
+    </script>
+</body>
+</html>
